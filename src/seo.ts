@@ -3,6 +3,7 @@
    (static <head> tags written into each page's HTML at build time). */
 
 import { PARTY_FAQS } from './content/partyFaqs'
+import { CLOSURES } from './content/closures'
 
 export const SITE_URL = 'https://bigplayatl.com'
 export const SITE_NAME = 'Big Play ATL'
@@ -118,6 +119,17 @@ export const BUSINESS_JSONLD = {
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '11:00', closes: '23:00' },
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '11:00', closes: '22:00' },
   ],
+  /* One-off closures (src/content/closures.ts) as Google "special hours": opens = closes = 00:00
+     means closed all day. Only dates not yet past at build time are published. */
+  specialOpeningHoursSpecification: CLOSURES.filter(
+    (c) => c.date >= new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }),
+  ).map((c) => ({
+    '@type': 'OpeningHoursSpecification',
+    validFrom: c.date,
+    validThrough: c.date,
+    opens: '00:00',
+    closes: '00:00',
+  })),
   amenityFeature: ['Bowling', 'Laser tag', 'Arcade', '80s mini golf', 'Valo Arena mixed reality', 'Restaurant & bar'].map((name) => ({
     '@type': 'LocationFeatureSpecification',
     name,

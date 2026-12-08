@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import ReviewsSection from '../components/ReviewsSection'
 import {
   Header, HeroVideo, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, PlayersClubPopup,
-  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG,
+  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG, SpecialHoursNotice, weekdayHours,
 } from '../chrome'
 
 /* ---------- content ---------- */
@@ -53,7 +53,7 @@ export default function Home() {
         <div className="relative z-10 px-5 sm:px-8 pb-28 md:pb-16 pt-24 max-w-6xl">
           {/* Status text is filled in after load (it depends on the time), so reserve its
               space up front — otherwise the hero jumps when it appears. */}
-          <div className="flex items-start gap-2 mb-5 min-h-[2.6em] sm:min-h-[1.3em]">
+          <div className="flex items-start gap-2 mb-5 pr-16 min-h-[4em] min-[360px]:min-h-[2.6em] lg:min-h-[1.3em]">
             <span className={`mt-[0.35em] w-2 h-2 shrink-0 rounded-full ${status.open ? 'bg-[#42b23c] pulse-dot' : 'bg-[#ff8e4d]'}`} />
             <span className="font-mono-label text-[11px] text-white/90">
               {status.text}
@@ -362,21 +362,25 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="reveal border border-white/10">
-            {HOURS.map((d, i) => {
-              const isToday = status.today === i
-              return (
-                <div
-                  key={d.day}
-                  className={`flex justify-between px-5 py-3.5 text-sm border-b border-white/10 last:border-0 ${
-                    isToday ? 'bg-[#42b23c] text-black font-semibold' : 'text-white/75'
-                  }`}
-                >
-                  <span className="font-mono-label text-[11px]">{d.day}{isToday ? ' · today' : ''}</span>
-                  <span>{d.label}</span>
-                </div>
-              )
-            })}
+          <div className="reveal">
+            <div className="border border-white/10">
+              {HOURS.map((d, i) => {
+                const isToday = status.today === i
+                const shown = weekdayHours(i, status.today, status.date)
+                return (
+                  <div
+                    key={d.day}
+                    className={`flex justify-between gap-4 px-5 py-3.5 text-sm border-b border-white/10 last:border-0 ${
+                      isToday ? 'bg-[#42b23c] text-black font-semibold' : 'text-white/75'
+                    }`}
+                  >
+                    <span className="font-mono-label text-[11px]">{d.day}{isToday ? ' · today' : ''}</span>
+                    <span className="text-right">{shown?.text ?? d.label}</span>
+                  </div>
+                )
+              })}
+            </div>
+            <SpecialHoursNotice todayYmd={status.date} className="mt-4" />
           </div>
         </div>
       </section>

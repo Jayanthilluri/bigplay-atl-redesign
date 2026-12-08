@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, Footer, ActionBar, KineticLine, ArrowIcon, NavAnchor, PlayersClubPopup, photo,
-  useReveal, useHeroParallax, useOpenStatus, VIP_URL,
+  useReveal, useHeroParallax, useOpenStatus, VIP_URL, nextClosureForWeekday,
 } from '../chrome'
 import { WEEKLY_SPECIALS } from '../content/pricing'
 import GameCardChart from '../components/GameCardChart'
@@ -31,7 +31,7 @@ export default function Specials() {
   const heroImg = useRef<HTMLDivElement>(null)
   useHeroParallax(heroImg)
   useReveal()
-  const { today } = useOpenStatus()
+  const { today, date } = useOpenStatus()
 
   return (
     <div className="bg-[#050505] text-[#ededed] min-h-screen font-body">
@@ -72,6 +72,7 @@ export default function Specials() {
           <ol className="mt-10 space-y-4">
             {WEEKLY_SPECIALS.map((d) => {
               const isToday = today === d.dayIndex
+              const closure = nextClosureForWeekday(d.dayIndex, today, date)
               return (
                 <li
                   key={d.day}
@@ -98,6 +99,11 @@ export default function Specials() {
                       ))}
                     </ul>
                     {d.fine && <p className="mt-2 text-xs text-white/60">{d.fine}</p>}
+                    {closure && (
+                      <p className="mt-3 self-start border border-[#ff8e4d]/50 px-2.5 py-1.5 text-xs text-[#ff8e4d]">
+                        Not this week: we’re closed {closure.label} ({closure.reason}).
+                      </p>
+                    )}
                     {d.cta && (
                       <a
                         href={d.cta.href}

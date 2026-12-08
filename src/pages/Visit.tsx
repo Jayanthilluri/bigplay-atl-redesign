@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, TicketIcon, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS,
+  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, SpecialHoursNotice, weekdayHours,
 } from '../chrome'
 
 const CONTACTS = [
@@ -113,22 +113,30 @@ export default function Visit() {
               <span className="font-mono-label text-[11px] text-white/80">{status.text}</span>
             </div>
           </div>
-          <ul className="reveal divide-y divide-white/10 border-y border-white/10">
-            {HOURS.map((h, i) => (
-              <li
-                key={h.day}
-                className={`flex items-center justify-between py-3.5 px-2 ${i === today ? 'text-[#42b23c]' : 'text-white/75'}`}
-              >
-                <span className="font-mono-label text-[11px] flex items-center gap-2">
-                  {h.day}
-                  {i === today && <span className="text-[12px] text-black bg-[#42b23c] px-1.5 py-0.5 font-bold">TODAY</span>}
-                </span>
-                <span className={`font-mono-label text-[11px] ${h.label === 'Closed' ? 'text-white/60' : ''}`}>
-                  {h.label}
-                </span>
-              </li>
-            ))}
+          <div className="reveal">
+          <ul className="divide-y divide-white/10 border-y border-white/10">
+            {HOURS.map((h, i) => {
+              const shown = weekdayHours(i, today, status.date)
+              const label = shown?.text ?? h.label
+              const closed = label.startsWith('Closed')
+              return (
+                <li
+                  key={h.day}
+                  className={`flex items-center justify-between gap-4 py-3.5 px-2 ${i === today ? 'text-[#42b23c]' : 'text-white/75'}`}
+                >
+                  <span className="font-mono-label text-[11px] flex items-center gap-2">
+                    {h.day}
+                    {i === today && <span className="text-[12px] text-black bg-[#42b23c] px-1.5 py-0.5 font-bold">TODAY</span>}
+                  </span>
+                  <span className={`font-mono-label text-[11px] text-right ${shown?.closure ? 'text-[#ff8e4d]' : closed ? 'text-white/60' : ''}`}>
+                    {label}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
+          <SpecialHoursNotice todayYmd={status.date} className="mt-4" />
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PHOTO_SIZES } from './photos'
+import { CLOSURES, HOLIDAY_HOURS, type Closure, type HolidayHours } from './content/specialHours'
 
 /* Internal router link for /parties (avoids full reload to a sub-route in static preview) */
 const INTERNAL_ROUTES = ['/parties', '/events', '/attractions', '/specials', '/eat', '/visit', '/players-club', '/privacy-policy', '/terms-and-conditions', '/accessibility']
@@ -104,16 +105,53 @@ export function useReveal() {
 export const VENUE_TZ = 'America/New_York'
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-export function venueNow(date = new Date()): { day: number; hour: number } {
+export function venueNow(date = new Date()): { day: number; hour: number; date: string } {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: VENUE_TZ,
     weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: 'numeric',
     minute: 'numeric',
     hourCycle: 'h23',
   }).formatToParts(date)
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
-  return { day: WEEKDAYS.indexOf(get('weekday')), hour: Number(get('hour')) + Number(get('minute')) / 60 }
+  return {
+    day: WEEKDAYS.indexOf(get('weekday')),
+    hour: Number(get('hour')) + Number(get('minute')) / 60,
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+  }
+}
+
+/* Calendar helpers on Atlanta dates ("YYYY-MM-DD"), done in UTC so DST never shifts a day. */
+export function addDays(ymd: string, n: number) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
+}
+export function formatDate(ymd: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+export function closureOn(ymd: string): Closure | undefined {
+  return CLOSURES.find((c) => c.date === ymd)
+}
+export function holidayOn(ymd: string): HolidayHours | undefined {
+  return HOLIDAY_HOURS.find((h) => ymd >= h.from && ymd <= h.to)
+}
+function weekdayOf(ymd: string) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+}
+/* The hours that actually apply on a date: a closure, else holiday hours, else the regular week. */
+export function hoursOn(ymd: string, weekday = weekdayOf(ymd)): {
+  open: number | null; close: number | null; label: string; closure?: Closure; holiday?: HolidayHours
+} {
+  const closure = closureOn(ymd)
+  if (closure) return { open: null, close: null, label: 'Closed', closure }
+  const holiday = holidayOn(ymd)
+  if (holiday) return { open: holiday.open, close: holiday.close, label: `${formatHour(holiday.open)} – ${formatHour(holiday.close)}`, holiday }
+  return HOURS[weekday]
 }
 
 export function formatHour(h: number) {
@@ -122,32 +160,90 @@ export function formatHour(h: number) {
   return `${h12} ${suffix}`
 }
 
-export function getOpenStatus(now: { day: number; hour: number }): { open: boolean; text: string } {
-  const today = HOURS[now.day]
+export function getOpenStatus(now: { day: number; hour: number; date?: string }): { open: boolean; text: string } {
+  /* Without a date (tests, old callers) fall back to the regular weekly hours. */
+  const on = (i: number) => (now.date ? hoursOn(addDays(now.date, i), (now.day + i) % 7) : HOURS[(now.day + i) % 7])
+  const today = on(0)
+  const closedToday = 'closure' in today ? today.closure : undefined
   if (today.open !== null && today.close !== null && now.hour >= today.open && now.hour < today.close) {
     return { open: true, text: `Open now · until ${formatHour(today.close)}` }
   }
-  for (let i = 0; i < 7; i++) {
-    const d = HOURS[(now.day + i) % 7]
+  for (let i = 0; i < 14; i++) {
+    const d = on(i)
     if (d.open !== null && (i > 0 || now.hour < d.open)) {
-      const when = i === 0 ? 'today' : i === 1 ? 'tomorrow' : d.day
-      return { open: false, text: `Closed now · opens ${when} at ${formatHour(d.open)}` }
+      const when = i === 0 ? 'today' : i === 1 ? 'tomorrow' : i < 7 ? HOURS[(now.day + i) % 7].day : formatDate(addDays(now.date ?? '', i))
+      const prefix = closedToday ? `Closed today · ${closedToday.reason}` : 'Closed now'
+      return { open: false, text: `${prefix} · opens ${when} at ${formatHour(d.open)}` }
     }
   }
-  return { open: false, text: 'Closed today' }
+  return { open: false, text: closedToday ? `Closed today · ${closedToday.reason}` : 'Closed today' }
+}
+
+/* What to show for a weekday (0 = Sunday) in the weekly hours lists: the hours on the next
+   date that weekday falls on (counting today), so this week's holiday hours and closures
+   show up. Returns undefined until the browser knows today's date. */
+export function weekdayHours(weekday: number, today: number | null, todayYmd: string | null) {
+  if (today === null || !todayYmd) return undefined
+  const date = addDays(todayYmd, (weekday - today + 7) % 7)
+  const h = hoursOn(date, weekday)
+  const short = formatDate(date, { month: 'short', day: 'numeric' })
+  return { ...h, text: h.closure ? `Closed ${short} · ${h.closure.reason}` : h.label }
+}
+
+/* For the Specials cards: a closure on the next date this weekday falls on. */
+export function nextClosureForWeekday(weekday: number, today: number | null, todayYmd: string | null) {
+  const h = weekdayHours(weekday, today, todayYmd)
+  if (!h?.closure || !todayYmd || today === null) return undefined
+  return { ...h.closure, label: formatDate(addDays(todayYmd, (weekday - today + 7) % 7), { month: 'short', day: 'numeric' }) }
+}
+
+/* "Holiday & special hours" note: holiday-hour periods and closures in the next three weeks
+   (or already under way). Renders nothing until the browser knows today's date, and nothing
+   when there is nothing to announce, so it only goes in below-the-fold hours sections. */
+export function SpecialHoursNotice({ todayYmd, className = '' }: { todayYmd: string | null; className?: string }) {
+  if (!todayYmd) return null
+  const until = addDays(todayYmd, 21)
+  const long = (ymd: string) => formatDate(ymd, { weekday: 'long', month: 'long', day: 'numeric' })
+  const short = (ymd: string) => formatDate(ymd, { month: 'short', day: 'numeric' })
+  const items = [
+    ...HOLIDAY_HOURS.filter((h) => h.to >= todayYmd && h.from <= until).map((h) => ({
+      key: h.from,
+      when: h.from <= todayYmd ? `Now through ${long(h.to)}` : `${short(h.from)} – ${short(h.to)}`,
+      what: `${formatHour(h.open)} – ${formatHour(h.close)} every day (${h.name.toLowerCase()})`,
+    })),
+    ...CLOSURES.filter((c) => c.date >= todayYmd && c.date <= until).map((c) => ({
+      key: c.date,
+      when: long(c.date),
+      what: `closed (${c.reason})`,
+    })),
+  ].sort((a, b) => a.key.localeCompare(b.key))
+  if (!items.length) return null
+  return (
+    <div className={`border border-[#ff8e4d]/40 bg-[#ff8e4d]/[0.06] px-5 py-4 ${className}`} role="note">
+      <p className="font-mono-label text-[11px] text-[#ff8e4d]">Holiday & special hours</p>
+      <ul className="mt-2 space-y-1 text-sm text-white/85">
+        {items.map((it) => (
+          <li key={it.key}>
+            <strong className="text-white">{it.when}</strong>: {it.what}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 /* `today` is null during prerender/first paint so server HTML and hydration match. */
 export function useOpenStatus() {
-  const [status, setStatus] = useState<{ open: boolean; text: string; today: number | null }>({
+  const [status, setStatus] = useState<{ open: boolean; text: string; today: number | null; date: string | null }>({
     open: false,
     text: '',
     today: null,
+    date: null,
   })
   useEffect(() => {
     const update = () => {
       const now = venueNow()
-      setStatus({ ...getOpenStatus(now), today: now.day })
+      setStatus({ ...getOpenStatus(now), today: now.day, date: now.date })
     }
     update()
     const t = setInterval(update, 60_000)

@@ -3,7 +3,7 @@
    (static <head> tags written into each page's HTML at build time). */
 
 import { PARTY_FAQS } from './content/partyFaqs'
-import { CLOSURES } from './content/closures'
+import { CLOSURES, HOLIDAY_HOURS } from './content/specialHours'
 
 export const SITE_URL = 'https://bigplayatl.com'
 export const SITE_NAME = 'Big Play ATL'
@@ -94,6 +94,36 @@ export function metaFor(path: string): PageMeta {
   return PAGES.find((p) => p.path === clean) ?? NOT_FOUND
 }
 
+/* Holiday hours and closures (src/content/specialHours.ts) as Google "special hours".
+   Closed days are opens = closes = 00:00. Holiday ranges are split around closed days so no
+   date gets two conflicting entries. Only dates not yet past at build time are published. */
+function specialHoursJsonLd() {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+  const next = (ymd: string) => {
+    const [y, m, d] = ymd.split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+  }
+  const pad = (h: number) => `${String(h % 24).padStart(2, '0')}:00`
+  const closed = new Set(CLOSURES.map((c) => c.date))
+  const out: object[] = []
+  for (const h of HOLIDAY_HOURS) {
+    let start: string | null = null
+    for (let d = h.from > today ? h.from : today; d <= next(h.to); d = next(d)) {
+      const inRun = d <= h.to && !closed.has(d)
+      if (inRun && !start) start = d
+      if (!inRun && start) {
+        const end = (() => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd - 1)).toISOString().slice(0, 10) })()
+        out.push({ '@type': 'OpeningHoursSpecification', validFrom: start, validThrough: end, opens: pad(h.open), closes: pad(h.close) })
+        start = null
+      }
+    }
+  }
+  for (const c of CLOSURES) {
+    if (c.date >= today) out.push({ '@type': 'OpeningHoursSpecification', validFrom: c.date, validThrough: c.date, opens: '00:00', closes: '00:00' })
+  }
+  return out
+}
+
 /* schema.org LocalBusiness data — keep in sync with HOURS in chrome.tsx */
 export const BUSINESS_JSONLD = {
   '@context': 'https://schema.org',
@@ -119,17 +149,7 @@ export const BUSINESS_JSONLD = {
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '11:00', closes: '23:00' },
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '11:00', closes: '22:00' },
   ],
-  /* One-off closures (src/content/closures.ts) as Google "special hours": opens = closes = 00:00
-     means closed all day. Only dates not yet past at build time are published. */
-  specialOpeningHoursSpecification: CLOSURES.filter(
-    (c) => c.date >= new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }),
-  ).map((c) => ({
-    '@type': 'OpeningHoursSpecification',
-    validFrom: c.date,
-    validThrough: c.date,
-    opens: '00:00',
-    closes: '00:00',
-  })),
+  specialOpeningHoursSpecification: specialHoursJsonLd(),
   amenityFeature: ['Bowling', 'Laser tag', 'Arcade', '80s mini golf', 'Valo Arena mixed reality', 'Restaurant & bar'].map((name) => ({
     '@type': 'LocationFeatureSpecification',
     name,

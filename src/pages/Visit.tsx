@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, TicketIcon, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, ClosureNotice, nextClosureForWeekday,
+  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, SpecialHoursNotice, weekdayHours,
 } from '../chrome'
 
 const CONTACTS = [
@@ -116,7 +116,9 @@ export default function Visit() {
           <div className="reveal">
           <ul className="divide-y divide-white/10 border-y border-white/10">
             {HOURS.map((h, i) => {
-              const closure = nextClosureForWeekday(i, today, status.date)
+              const shown = weekdayHours(i, today, status.date)
+              const label = shown?.text ?? h.label
+              const closed = label.startsWith('Closed')
               return (
                 <li
                   key={h.day}
@@ -126,14 +128,14 @@ export default function Visit() {
                     {h.day}
                     {i === today && <span className="text-[12px] text-black bg-[#42b23c] px-1.5 py-0.5 font-bold">TODAY</span>}
                   </span>
-                  <span className={`font-mono-label text-[11px] text-right ${h.label === 'Closed' || closure ? 'text-[#ff8e4d]' : ''} ${h.label === 'Closed' && !closure ? '!text-white/60' : ''}`}>
-                    {closure ? `Closed ${closure.label} · ${closure.reason}` : h.label}
+                  <span className={`font-mono-label text-[11px] text-right ${shown?.closure ? 'text-[#ff8e4d]' : closed ? 'text-white/60' : ''}`}>
+                    {label}
                   </span>
                 </li>
               )
             })}
           </ul>
-          <ClosureNotice todayYmd={status.date} className="mt-4" />
+          <SpecialHoursNotice todayYmd={status.date} className="mt-4" />
           </div>
         </div>
       </section>

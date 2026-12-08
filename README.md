@@ -27,7 +27,7 @@ Node version comes from `.node-version` (22).
 | What | File |
 | --- | --- |
 | Phone, address, booking/VIP links, **hours** | `src/chrome.tsx` (top of file) |
-| **Holiday / one-off closures** | `src/content/closures.ts` — one line per date |
+| **Holiday hours & closures** | `src/content/specialHours.ts` — one line per period / date |
 | Page titles & descriptions, business structured data | `src/seo.ts` |
 | Party FAQs (also emitted as FAQPage structured data) | `src/content/partyFaqs.ts` |
 | Pages | `src/pages/*.tsx` |
@@ -38,9 +38,10 @@ Node version comes from `.node-version` (22).
 If you change opening hours, update **both** `HOURS` in `src/chrome.tsx` and
 `openingHoursSpecification` in `src/seo.ts`. "Open now" is always computed in Atlanta time.
 
-For a holiday or private-event closure, add `{ date: 'YYYY-MM-DD', reason: '…' }` to
-`src/content/closures.ts`. The open/closed status, the hours lists (Home, Visit), the Specials
-cards and Google's structured data all pick it up, and it disappears once the date passes.
+Holiday hours and one-off closures live in `src/content/specialHours.ts`: add a range to
+`HOLIDAY_HOURS` (`{ from, to, open, close, name }`) or a date to `CLOSURES` (`{ date, reason }`).
+The open/closed status, the hours lists (Home, Visit), the "Holiday & special hours" note, the
+Specials cards and Google's structured data all pick them up, and they drop off once past.
 Also set the same special hours in Google Business Profile (that's what Google Maps shows).
 
 ### Adding a photo

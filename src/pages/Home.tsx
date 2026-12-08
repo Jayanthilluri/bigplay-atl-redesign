@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import ReviewsSection from '../components/ReviewsSection'
 import {
   Header, HeroVideo, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, PlayersClubPopup,
-  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG, ClosureNotice, nextClosureForWeekday,
+  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG, SpecialHoursNotice, weekdayHours,
 } from '../chrome'
 
 /* ---------- content ---------- */
@@ -366,7 +366,7 @@ export default function Home() {
             <div className="border border-white/10">
               {HOURS.map((d, i) => {
                 const isToday = status.today === i
-                const closure = nextClosureForWeekday(i, status.today, status.date)
+                const shown = weekdayHours(i, status.today, status.date)
                 return (
                   <div
                     key={d.day}
@@ -375,12 +375,12 @@ export default function Home() {
                     }`}
                   >
                     <span className="font-mono-label text-[11px]">{d.day}{isToday ? ' · today' : ''}</span>
-                    <span className="text-right">{closure ? `Closed ${closure.label} · ${closure.reason}` : d.label}</span>
+                    <span className="text-right">{shown?.text ?? d.label}</span>
                   </div>
                 )
               })}
             </div>
-            <ClosureNotice todayYmd={status.date} className="mt-4" />
+            <SpecialHoursNotice todayYmd={status.date} className="mt-4" />
           </div>
         </div>
       </section>

@@ -332,6 +332,45 @@ export function HeroVideo({ alt }: { alt: string }) {
 
 /* ---------- small pieces ---------- */
 
+/* SEO line inside each page's H1: says what the page offers and where ("Kids' birthday
+   parties in Dunwoody, GA"), while the big display slogan stays as the visual headline.
+   Search engines read the whole H1: "<kicker> – <slogan>". */
+export function H1Kicker({ children, tone = 'orange' }: { children: React.ReactNode; tone?: 'orange' | 'muted' }) {
+  return (
+    <>
+      <span
+        className={`block font-mono-label text-[11px] sm:text-xs leading-normal mb-4 ${
+          tone === 'orange' ? 'text-[#ff8e4d]' : 'text-white/75'
+        }`}
+      >
+        {children}
+      </span>
+      <span className="sr-only"> – </span>
+    </>
+  )
+}
+
+/* Google Map of the venue (the Google Business Profile listing). Loads only when scrolled
+   near, so it never slows the first paint. To swap in Google's own embed: Google Maps →
+   search the business → Share → Embed a map → copy the src="…" URL into MAP_EMBED_URL. */
+export const MAP_EMBED_URL =
+  'https://www.google.com/maps?q=Big+Play+Entertainment,+2480+Mt+Vernon+Rd,+Dunwoody,+GA+30338&output=embed'
+
+export function MapEmbed({ className = '' }: { className?: string }) {
+  return (
+    <div className={`relative overflow-hidden border border-white/10 bg-[#0d0d0d] ${className}`}>
+      <iframe
+        src={MAP_EMBED_URL}
+        title="Map: Big Play ATL, 2480 Mt Vernon Rd, Dunwoody, GA"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+        className="absolute inset-0 w-full h-full border-0"
+      />
+    </div>
+  )
+}
+
 export function KineticLine({ text, base = 0, className = '' }: { text: string; base?: number; className?: string }) {
   return (
     <span className={className}>

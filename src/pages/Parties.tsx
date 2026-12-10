@@ -3,7 +3,7 @@ import { PARTY_FAQS } from '../content/partyFaqs'
 import ReviewsSection from '../components/ReviewsSection'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL,
+  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, H1Kicker,
 } from '../chrome'
 import PhotoSlider from '../components/PhotoSlider'
 
@@ -158,6 +158,7 @@ export default function Parties() {
             Birthday parties · kids & teens · hosted start to finish
           </p>
           <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+            <H1Kicker tone="muted">Kids’ birthday parties in Dunwoody, GA</H1Kicker>
             <KineticLine text="We do the work…" />{' '}
             <span className="text-[#42b23c]"><KineticLine text="You have the fun!" base={0.2} /></span>
           </h1>

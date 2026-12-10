@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, Footer, ActionBar, KineticLine, ArrowIcon, NavAnchor, PlayersClubPopup, photo,
-  useReveal, useHeroParallax, useOpenStatus, VIP_URL, nextClosureForWeekday,
+  useReveal, useHeroParallax, useOpenStatus, VIP_URL, nextClosureForWeekday, H1Kicker,
 } from '../chrome'
 import { WEEKLY_SPECIALS } from '../content/pricing'
 import GameCardChart from '../components/GameCardChart'
@@ -45,8 +45,8 @@ export default function Specials() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-[#050505]/30" />
         </div>
         <div className="relative px-5 sm:px-8 pb-12 max-w-6xl mx-auto w-full">
-          <p className="font-mono-label text-[12px] sm:text-xs text-[#ff8e4d]">Deals & weekly specials</p>
-          <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+          <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] text-white">
+            <H1Kicker>Bowling &amp; restaurant specials in Dunwoody, GA</H1Kicker>
             <KineticLine text="Big Play." />{' '}
             <span className="text-[#42b23c]"><KineticLine text="Big Value." base={0.15} /></span>
           </h1>

@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import ReviewsSection from '../components/ReviewsSection'
 import {
   Header, HeroVideo, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, PlayersClubPopup,
-  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG, SpecialHoursNotice, weekdayHours,
+  useReveal, useOpenStatus, BOOK_URL, BOWLING_URL, VIP_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, IMG, SpecialHoursNotice, weekdayHours, H1Kicker, MapEmbed,
 } from '../chrome'
 
 /* ---------- content ---------- */
@@ -62,6 +62,7 @@ export default function Home() {
           </div>
 
           <h1 className="font-display leading-[0.9] text-[19vw] sm:text-7xl md:text-8xl lg:text-9xl text-white">
+            <H1Kicker tone="muted">Bowling, arcade &amp; laser tag in Dunwoody, GA</H1Kicker>
             <KineticLine text="Bowl." base={0.1} className="block" />
             <KineticLine text="Play." base={0.25} className="block text-[#42b23c]" />
             <KineticLine text="Eat." base={0.4} className="block" />
@@ -383,6 +384,7 @@ export default function Home() {
             <SpecialHoursNotice todayYmd={status.date} className="mt-4" />
           </div>
         </div>
+        <MapEmbed className="reveal max-w-6xl mx-auto mt-12 aspect-[4/3] sm:aspect-[16/7]" />
       </section>
 
       </main>

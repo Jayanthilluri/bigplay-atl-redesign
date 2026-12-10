@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { FOOD, DRINKS, MENU_FINE_PRINT, type MenuSection, type Tag } from '../content/menu'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, NavAnchor, PlayersClubPopup,
-  useReveal, useHeroParallax, PHONE_DISPLAY, PHONE_TEL,
+  useReveal, useHeroParallax, PHONE_DISPLAY, PHONE_TEL, H1Kicker,
 } from '../chrome'
 import PhotoSlider from '../components/PhotoSlider'
 
@@ -108,8 +108,8 @@ export default function Eat() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-[#050505]/30" />
         </div>
         <div className="relative px-5 sm:px-8 pb-12 max-w-6xl mx-auto w-full">
-          <p className="font-mono-label text-[12px] sm:text-xs text-[#ff8e4d]">Woody’s Restaurant &amp; Bar</p>
-          <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+          <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] text-white">
+            <H1Kicker>Woody’s Restaurant &amp; Bar in Dunwoody, GA</H1Kicker>
             <KineticLine text="Fuel for" />{' '}
             <span className="text-[#42b23c]"><KineticLine text="the fun" base={0.15} /></span>
           </h1>

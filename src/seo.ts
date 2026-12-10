@@ -4,6 +4,7 @@
 
 import { PARTY_FAQS } from './content/partyFaqs'
 import { CLOSURES, HOLIDAY_HOURS } from './content/specialHours'
+import { SOCIAL_LINKS } from './content/social'
 
 export const SITE_URL = 'https://bigplayatl.com'
 export const SITE_NAME = 'Big Play ATL'
@@ -137,6 +138,7 @@ export const BUSINESS_JSONLD = {
   image: `${SITE_URL}${OG_IMAGE}`,
   logo: `${SITE_URL}/brand/icon-192.png`,
   hasMap: 'https://maps.app.goo.gl/WyT2gj3aWcTminr89', // Google Business Profile listing (same as MAPS_URL)
+  sameAs: SOCIAL_LINKS.map((s) => s.url),
   areaServed: ['Dunwoody', 'Sandy Springs', 'Brookhaven', 'Chamblee', 'Atlanta'].map((name) => ({ '@type': 'City', name })),
   telephone: '+1-470-359-5724',
   priceRange: '$$',

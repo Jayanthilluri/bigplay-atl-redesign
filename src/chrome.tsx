@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PHOTO_SIZES } from './photos'
+import { SOCIAL_LINKS } from './content/social'
 import { CLOSURES, HOLIDAY_HOURS, type Closure, type HolidayHours } from './content/specialHours'
 
 /* Internal router link for /parties (avoids full reload to a sub-route in static preview) */
@@ -691,6 +692,22 @@ export function ActionBar() {
   )
 }
 
+function SocialIcon({ name }: { name: string }) {
+  if (name === 'Facebook')
+    return (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden>
+        <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.3-3.8 3.8v2.4H8v3h2.5V21h3z" />
+      </svg>
+    )
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 export function Footer() {
   return (
     <footer className="border-t border-white/10 px-5 sm:px-8 pt-14 pb-32 md:pb-10 bg-[#0d0d0d]">
@@ -726,6 +743,20 @@ export function Footer() {
           >
             Join the Player’s Club
           </Link>
+          <div className="flex gap-3">
+            {SOCIAL_LINKS.map((s) => (
+              <a
+                key={s.name}
+                href={s.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Big Play ATL on ${s.name}`}
+                className="inline-flex items-center justify-center w-[46px] h-[46px] border border-white/40 text-white hover:border-[#42b23c] hover:text-[#42b23c] transition-colors"
+              >
+                <SocialIcon name={s.name} />
+              </a>
+            ))}
+          </div>
         </div>
         <div className="mt-8 flex flex-col md:flex-row justify-between gap-6 font-mono-label text-[11px] text-white/60">
           <div className="flex flex-col gap-3">

@@ -4,6 +4,7 @@
 
 import { PARTY_FAQS } from './content/partyFaqs'
 import { CLOSURES, HOLIDAY_HOURS } from './content/specialHours'
+import { SOCIAL_LINKS } from './content/social'
 
 export const SITE_URL = 'https://bigplayatl.com'
 export const SITE_NAME = 'Big Play ATL'
@@ -127,11 +128,18 @@ function specialHoursJsonLd() {
 /* schema.org LocalBusiness data — keep in sync with HOURS in chrome.tsx */
 export const BUSINESS_JSONLD = {
   '@context': 'https://schema.org',
-  '@type': 'EntertainmentBusiness',
+  '@type': ['EntertainmentBusiness', 'BowlingAlley'],
   '@id': `${SITE_URL}/#business`,
   name: SITE_NAME,
+  alternateName: 'Big Play Entertainment',
+  description:
+    'Family entertainment center in Dunwoody, GA with 16 lanes of boutique bowling, 75 arcade games, laser tag, 80s mini golf, Valo Arena mixed reality, Woody’s Restaurant & Bar, kids’ birthday parties and corporate events.',
   url: SITE_URL,
   image: `${SITE_URL}${OG_IMAGE}`,
+  logo: `${SITE_URL}/brand/icon-192.png`,
+  hasMap: 'https://maps.app.goo.gl/WyT2gj3aWcTminr89', // Google Business Profile listing (same as MAPS_URL)
+  sameAs: SOCIAL_LINKS.map((s) => s.url),
+  areaServed: ['Dunwoody', 'Sandy Springs', 'Brookhaven', 'Chamblee', 'Atlanta'].map((name) => ({ '@type': 'City', name })),
   telephone: '+1-470-359-5724',
   priceRange: '$$',
   hasMenu: `${SITE_URL}/eat`,
@@ -150,6 +158,35 @@ export const BUSINESS_JSONLD = {
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '11:00', closes: '22:00' },
   ],
   specialOpeningHoursSpecification: specialHoursJsonLd(),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Attractions, parties & events',
+    itemListElement: [
+      ['Bowling', '/attractions'],
+      ['Laser tag', '/attractions'],
+      ['Arcade', '/attractions'],
+      ['80s mini golf', '/attractions'],
+      ['Valo Arena mixed reality', '/attractions'],
+      ['Kids birthday parties', '/parties'],
+      ['Corporate events & team building', '/events'],
+    ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: `${SITE_URL}${path}` } })),
+  },
+  department: {
+    '@type': 'Restaurant',
+    name: 'Woody’s Restaurant & Bar',
+    url: `${SITE_URL}/eat`,
+    hasMenu: `${SITE_URL}/eat`,
+    servesCuisine: ['American', 'Burgers', 'Pizza', 'Wings'],
+    telephone: '+1-470-359-5724',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '2480 Mt Vernon Rd',
+      addressLocality: 'Dunwoody',
+      addressRegion: 'GA',
+      postalCode: '30338',
+      addressCountry: 'US',
+    },
+  },
   amenityFeature: ['Bowling', 'Laser tag', 'Arcade', '80s mini golf', 'Valo Arena mixed reality', 'Restaurant & bar'].map((name) => ({
     '@type': 'LocationFeatureSpecification',
     name,

@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, PhoneIcon, PinIcon, TicketIcon, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, SpecialHoursNotice, weekdayHours,
+  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, PHONE_DISPLAY, PHONE_TEL, MAPS_URL, ADDRESS, HOURS, SpecialHoursNotice, weekdayHours, H1Kicker, MapEmbed,
 } from '../chrome'
 
 const CONTACTS = [
@@ -60,6 +60,7 @@ export default function Visit() {
             {status.text || 'Dunwoody, GA'}
           </p>
           <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+            <H1Kicker tone="muted">Bowling &amp; arcade hours in Dunwoody, GA</H1Kicker>
             <KineticLine text="Come" />{' '}
             <span className="text-[#42b23c]"><KineticLine text="play" base={0.1} /></span>
           </h1>
@@ -94,6 +95,11 @@ export default function Visit() {
             </a>
           ))}
         </div>
+      </section>
+
+      {/* Map (Google Business Profile listing) */}
+      <section className="px-5 sm:px-8 pb-16 md:pb-20">
+        <MapEmbed className="reveal max-w-6xl mx-auto aspect-[4/3] sm:aspect-[16/7]" />
       </section>
 
       {/* Hours */}

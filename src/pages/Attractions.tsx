@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, NavAnchor, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, BOWLING_URL, PHONE_DISPLAY, PHONE_TEL, IMG,
+  useReveal, useHeroParallax, useOpenStatus, BOOK_URL, BOWLING_URL, PHONE_DISPLAY, PHONE_TEL, IMG, H1Kicker,
 } from '../chrome'
 import { ATTRACTION_PRICES, BOWLING_RATES, SHOE_RENTAL } from '../content/pricing'
 import GameCardChart from '../components/GameCardChart'
@@ -82,6 +82,7 @@ export default function Attractions() {
             {status.text || '42,000 sq ft of play'}
           </p>
           <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+            <H1Kicker tone="muted">Bowling, laser tag, arcade &amp; mini golf in Dunwoody, GA</H1Kicker>
             <KineticLine text="Pick your" />{' '}
             <span className="text-[#42b23c]"><KineticLine text="adventure" base={0.15} /></span>
           </h1>

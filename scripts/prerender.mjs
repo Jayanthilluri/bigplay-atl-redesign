@@ -39,8 +39,8 @@ function head(meta, { indexable }) {
 function page(url, meta, opts) {
   const html = render(url)
   return template
-    .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, head(meta, opts))
-    .replace('<!--app-html-->', html)
+    .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, () => head(meta, opts)) // function form: "$$" etc. stay literal
+    .replace('<!--app-html-->', () => html)
 }
 
 for (const meta of PAGES) {

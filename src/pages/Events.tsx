@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useRef } from 'react'
 import {
   Header, photo, Footer, ActionBar, KineticLine, ArrowIcon, NavAnchor, PlayersClubPopup,
-  useReveal, useHeroParallax, useOpenStatus, PHONE_DISPLAY, PHONE_TEL, EVENT_INQUIRY_URL,
+  useReveal, useHeroParallax, useOpenStatus, PHONE_DISPLAY, PHONE_TEL, EVENT_INQUIRY_URL, H1Kicker,
 } from '../chrome'
 import PhotoSlider from '../components/PhotoSlider'
 import EmbedFrame from '../components/EmbedFrame'
@@ -69,6 +69,7 @@ export default function Events() {
             Corporate events · team building · full buyouts
           </p>
           <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.9] mt-4 text-white">
+            <H1Kicker tone="muted">Corporate events &amp; team building in Dunwoody, GA</H1Kicker>
             <KineticLine text="North Atlanta’s" />{' '}
             <span className="text-[#42b23c]"><KineticLine text="premier event venue" base={0.2} /></span>
           </h1>

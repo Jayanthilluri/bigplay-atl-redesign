@@ -23,7 +23,7 @@ const CORP_GALLERY = [
 const HOSTS = [
   {
     name: 'Corporate outings & team building',
-    desc: 'Bowling tournaments, laser tag battles and arcade leaderboards — competition your team actually wants. Meeting space available for the all-hands before the fun.',
+    desc: 'Bowling tournaments, laser tag battles and arcade leaderboards — competition your team actually wants. Our private Green Room holds up to 100 people for the all-hands before the fun.',
   },
   {
     name: 'Holiday parties & celebrations',
@@ -35,7 +35,7 @@ const HOSTS = [
   },
   {
     name: 'Full venue buyouts',
-    desc: 'Take over all 42,000 square feet. Private lanes, private bar, your people only — planned start to finish with our events team.',
+    desc: 'Take over all 42,000 square feet for up to 600 guests. Private lanes, private bar, your people only — planned start to finish with our events team.',
   },
 ]
 
@@ -97,13 +97,14 @@ export default function Events() {
 
       {/* ===== trust strip ===== */}
       <div className="border-y border-white/10 bg-[#0d0d0d]">
-        <div className="max-w-6xl mx-auto grid grid-cols-3 divide-x divide-white/10">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10">
           {[
+            ['600', 'Guests · full venue'],
+            ['100', 'Guests · Green Room'],
             ['42,000', 'Square feet of venue'],
             ['5', 'Attractions under one roof'],
-            ['100%', 'Planned by our events team'],
           ].map(([v, l]) => (
-            <div key={l} className="px-4 py-6 sm:py-8 text-center">
+            <div key={l} className="bg-[#0d0d0d] px-4 py-6 sm:py-8 text-center">
               <p className="font-display text-3xl sm:text-5xl text-[#42b23c]">{v}</p>
               <p className="font-mono-label text-[12px] sm:text-[12px] text-white/50 mt-1">{l}</p>
             </div>

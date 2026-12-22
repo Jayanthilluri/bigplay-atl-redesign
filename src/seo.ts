@@ -35,7 +35,7 @@ export const PAGES: PageMeta[] = [
     path: '/events',
     title: 'Corporate Events & Team Building in Dunwoody | Big Play ATL',
     description:
-      'Team building, holiday parties and group events near Perimeter Center: bowling, laser tag, Woody’s catering and a full bar. Request a quote online.',
+      'Team building, holiday parties and group events for up to 600 guests near Perimeter Center: a private Green Room for 100, bowling, laser tag and catering.',
   },
   {
     path: '/specials',
@@ -141,6 +141,7 @@ export const BUSINESS_JSONLD = {
   sameAs: SOCIAL_LINKS.map((s) => s.url),
   areaServed: ['Dunwoody', 'Sandy Springs', 'Brookhaven', 'Chamblee', 'Atlanta'].map((name) => ({ '@type': 'City', name })),
   telephone: '+1-470-359-5724',
+  maximumAttendeeCapacity: 600, // full venue; the Green Room holds up to 100
   priceRange: '$$',
   hasMenu: `${SITE_URL}/eat`,
   address: {
